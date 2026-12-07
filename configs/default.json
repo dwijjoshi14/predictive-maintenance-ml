@@ -1,0 +1,21 @@
+{
+  "data_path": "data/ai4i2020.csv",
+  "target": "Machine failure",
+  "failure_columns": ["TWF", "HDF", "PWF", "OSF", "RNF"],
+  "id_columns": ["UDI", "Product ID"],
+  "order_column": "UDI",
+  "raw_features": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+    "Type"
+  ],
+  "test_fraction": 0.2,
+  "seed": 7,
+  "max_label_mismatch_rate": 0.005,
+  "inspection_cost": 50.0,
+  "missed_failure_cost": 2500.0,
+  "artifacts_dir": "artifacts"
+}

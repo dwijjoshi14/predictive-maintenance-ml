@@ -1,0 +1,12 @@
+# virtual environment and interpreter noise
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
