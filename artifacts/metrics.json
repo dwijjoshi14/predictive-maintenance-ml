@@ -1,0 +1,139 @@
+{
+  "version": "0.1.0",
+  "seed": 7,
+  "dataset": {
+    "rows": 10000,
+    "failures": 339,
+    "failure_rate": 0.0339,
+    "failures_by_mode": {
+      "TWF": 46,
+      "HDF": 115,
+      "PWF": 95,
+      "OSF": 98,
+      "RNF": 19
+    },
+    "rows_by_type": {
+      "H": 1003,
+      "L": 6000,
+      "M": 2997
+    },
+    "label_flag_mismatches": 27
+  },
+  "split": {
+    "train_rows": 7000,
+    "validation_rows": 1000,
+    "test_rows": 2000,
+    "test_failures": 39
+  },
+  "candidates": {
+    "logistic": {
+      "average_precision": 0.4094,
+      "roc_auc": 0.9168
+    },
+    "gradient_boosting": {
+      "average_precision": 0.8653,
+      "roc_auc": 0.9907
+    }
+  },
+  "selected_model": "gradient_boosting",
+  "threshold": {
+    "threshold": 0.03,
+    "true_positive": 18,
+    "false_positive": 4,
+    "false_negative": 4,
+    "true_negative": 974,
+    "precision": 0.8182,
+    "recall": 0.8182,
+    "f1": 0.8182,
+    "expected_cost": 10200.0,
+    "chosen_on": "validation",
+    "inspection_cost": 50.0,
+    "missed_failure_cost": 2500.0
+  },
+  "test": {
+    "average_precision": 0.7733,
+    "roc_auc": 0.9518,
+    "at_0_5": {
+      "threshold": 0.5,
+      "true_positive": 27,
+      "false_positive": 2,
+      "false_negative": 12,
+      "true_negative": 1959,
+      "precision": 0.931,
+      "recall": 0.6923,
+      "f1": 0.7941,
+      "expected_cost": 30100.0
+    },
+    "at_chosen_threshold": {
+      "threshold": 0.03,
+      "true_positive": 28,
+      "false_positive": 20,
+      "false_negative": 11,
+      "true_negative": 1941,
+      "precision": 0.5833,
+      "recall": 0.7179,
+      "f1": 0.6437,
+      "expected_cost": 28500.0
+    }
+  },
+  "top_features": [
+    {
+      "feature": "wear_torque",
+      "importance": 0.4436
+    },
+    {
+      "feature": "shaft_power_w",
+      "importance": 0.1729
+    },
+    {
+      "feature": "Tool wear [min]",
+      "importance": 0.0642
+    },
+    {
+      "feature": "type_L",
+      "importance": 0.0578
+    },
+    {
+      "feature": "Air temperature [K]",
+      "importance": 0.0003
+    },
+    {
+      "feature": "temp_rise_k",
+      "importance": -0.0004
+    },
+    {
+      "feature": "Rotational speed [rpm]",
+      "importance": -0.0007
+    },
+    {
+      "feature": "Process temperature [K]",
+      "importance": -0.0011
+    },
+    {
+      "feature": "type_H",
+      "importance": -0.0021
+    },
+    {
+      "feature": "type_M",
+      "importance": -0.0032
+    }
+  ],
+  "features": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+    "temp_rise_k",
+    "shaft_power_w",
+    "wear_torque",
+    "torque_per_rpm",
+    "type_H",
+    "type_L",
+    "type_M"
+  ],
+  "environment": {
+    "python": "3.12.10",
+    "scikit_learn": "1.9.1"
+  }
+}
