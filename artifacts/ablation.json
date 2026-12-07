@@ -1,0 +1,49 @@
+{
+  "capacity": [
+    {
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 20,
+      "learning_rate": 0.08,
+      "max_iter": 300,
+      "validation_average_precision": 0.8653
+    },
+    {
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20,
+      "learning_rate": 0.08,
+      "max_iter": 300,
+      "validation_average_precision": 0.8631
+    },
+    {
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 10,
+      "learning_rate": 0.05,
+      "max_iter": 500,
+      "validation_average_precision": 0.8536
+    },
+    {
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 10,
+      "learning_rate": 0.05,
+      "max_iter": 500,
+      "validation_average_precision": 0.8536
+    },
+    {
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.03,
+      "max_iter": 800,
+      "validation_average_precision": 0.8268
+    }
+  ],
+  "ablation": {
+    "raw_sensors_only": {
+      "features": 8,
+      "validation_average_precision": 0.7499
+    },
+    "with_physics_features": {
+      "features": 12,
+      "validation_average_precision": 0.8653
+    }
+  }
+}
