@@ -35,6 +35,7 @@ from pm.evaluate import (
 )
 from pm.features import build_features, feature_names
 from pm.models import BUILDERS
+from pm.persist import save as save_model
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -180,6 +181,10 @@ def main(argv: list[str] | None = None) -> int:
     }
     (artifacts / "metrics.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"wrote {artifacts / 'metrics.json'}")
+    # The same numbers double as the metadata the demo service loads, so a served model
+    # can never disagree with the metrics in the README.
+    save_model(final_model, payload, artifacts)
+    print(f"wrote {artifacts / 'model.joblib'}")
     return 0
 
 
