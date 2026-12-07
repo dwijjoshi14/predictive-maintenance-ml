@@ -9,7 +9,7 @@ features that make the model cheap, and the alarm threshold that comes from a
 maintenance cost model rather than a default of 0.5.
 
 Python 3.12, scikit-learn. No GPU, no deep learning, nothing that needs more than a
-laptop. `python -m pytest` runs 45 tests, CI retrains the model on every push, and the
+laptop. `python -m pytest` runs 46 tests, CI retrains the model on every push, and the
 same model is served by a FastAPI endpoint with a page you can use in a browser.
 
 ## Results, as measured
@@ -100,10 +100,21 @@ checked without scoring a row. The service refuses to answer rather than guessin
 
 ### Deploying it
 
-The repository is ready for Vercel: `api/index.py` exposes the ASGI app and `vercel.json`
-routes every path to it. Import the repo at vercel.com, leave the defaults, and it builds.
-The fitted model is committed in `artifacts/model.joblib` (about 550 KB) precisely so the
-serverless function does not have to train on a cold start.
+`index.py` at the root re-exports the app. Vercel reads `requirements.txt`, detects
+FastAPI, and serves that one object as a single function. There is no `vercel.json`: the
+current Python presets do not need one, and a legacy `builds` entry fights the preset and
+triggers a configuration mismatch warning.
+
+The dependency split is deliberate. `requirements.txt` holds only what the function
+imports. `requirements-dev.txt` adds matplotlib, pytest and the test client. Measured in
+a local virtualenv, matplotlib drags in fontTools and Pillow, and those three are larger
+than the model and the dataset combined. The runtime set comes to roughly 350 MB
+uncompressed against a 500 MB function limit, so the split is what keeps the deploy
+inside it, and it shortens the cold start too.
+
+The fitted model is committed in `artifacts/model.joblib` (about 550 KB) so the function
+does not train on a cold start. Paths are resolved from the source file rather than the
+working directory, because a serverless runtime does not promise what its cwd is.
 
 The honest caveat: this is a demonstration on a synthetic dataset with published failure
 rules. It shows the pipeline and the decision logic, not a validated plant predictor.
@@ -113,16 +124,17 @@ rules. It shows the pipeline and the decision logic, not a validated plant predi
 ```bash
 python -m venv .venv
 .venv/Scripts/activate          # Windows; use source .venv/bin/activate elsewhere
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt alone is the runtime set
 
-python -m pytest                # 30 tests
+python -m pytest                # 46 tests
 PYTHONPATH=src python -m pm.train     # trains, writes artifacts/ and metrics.json
 PYTHONPATH=src python -m pm.ablation  # capacity sweep and feature ablation
 PYTHONPATH=src python -m uvicorn pm.serve:app --port 8000   # the demo
 ```
 
 Everything is seeded, so the numbers above reproduce exactly. Pinned versions matter:
-they are in `requirements.txt`.
+they are split between `requirements.txt` (runtime) and `requirements-dev.txt` (reports,
+tests, and the local test client).
 
 ## How it works
 
@@ -162,8 +174,8 @@ configs/default.json   data path, feature list, split fractions, cost model, see
 data/                  the published dataset, unmodified, with licence and citation
 src/pm/                config, data, features, models, evaluate, train, ablation,
                        persist (saved model), serve (FastAPI app and page)
-api/index.py           Vercel entrypoint, the same app with src/ on the path
-tests/                 45 tests: data contract, feature arithmetic, leakage, metrics,
+index.py               Vercel entrypoint, re-exports the same app
+tests/                 46 tests: data contract, feature arithmetic, leakage, metrics,
                        threshold behaviour, reproducibility, the served endpoint
 artifacts/             metrics.json, ablation.json, model.joblib, the three plots
 docs/model_card.md     intended use, limitations and what would have to change

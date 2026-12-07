@@ -1,0 +1,7 @@
+# Development and reporting only. Kept out of requirements.txt because every megabyte
+# here is one the serverless bundle does not need: matplotlib pulls fontTools and Pillow,
+# which together are larger than the model itself.
+-r requirements.txt
+matplotlib==3.11.2
+httpx==0.29.0
+pytest==9.2.0

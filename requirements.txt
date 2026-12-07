@@ -1,10 +1,8 @@
-# Pinned to the versions this pipeline was built and measured with.
-# Python 3.12.
+# Runtime dependencies. These are what the deployed function actually imports, and
+# Vercel installs this file into the function bundle. Pinned to the versions the
+# pipeline was built and measured with. Python 3.12.
 numpy==2.5.5
 pandas==3.1.2
 scikit-learn==1.9.1
-matplotlib==3.11.2
 fastapi==0.165.2
 uvicorn==0.56.0
-httpx==0.29.0
-pytest==9.2.0

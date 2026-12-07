@@ -10,6 +10,7 @@ that quietly scores with an untrained or stale model is worse than no demo.
 """
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -22,7 +23,12 @@ from pm import __version__
 from pm.features import build_features
 from pm.persist import InferenceBundle, load
 
-ARTIFACTS = Path("artifacts")
+# Paths are resolved from this file rather than the working directory. A serverless
+# runtime does not promise what its cwd is, and "artifacts not found" is a miserable way
+# to discover that. An env var still wins, so a container can mount them anywhere.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+ARTIFACTS = Path(os.environ.get("PM_ARTIFACTS_DIR", PROJECT_ROOT / "artifacts"))
+CONFIG_PATH = Path(os.environ.get("PM_CONFIG", PROJECT_ROOT / "configs" / "default.json"))
 
 app = FastAPI(
     title="Machine failure prediction",
@@ -125,7 +131,7 @@ def predict_one(observation: Observation, bundle_: InferenceBundle) -> Predictio
 def _config():
     from pm.config import Config
 
-    return Config.from_json("configs/default.json")
+    return Config.from_json(CONFIG_PATH)
 
 
 @app.get("/health")

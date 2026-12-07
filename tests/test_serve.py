@@ -212,3 +212,15 @@ def test_a_saved_model_round_trips(tmp_path: Path, loaded: InferenceBundle) -> N
 def test_missing_artifacts_produce_a_clear_error(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="pm.train"):
         load(tmp_path)
+
+
+def test_the_deploy_entrypoint_exposes_the_same_app() -> None:
+    # Vercel serves index.py. A shim that imports something else would only surface as a
+    # broken deploy, so it is checked here instead.
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("deploy_entrypoint", ROOT / "index.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.app is app
