@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: tests and retrain
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest
+
+      - name: Train and evaluate
+        run: python -m pm.train
+
+      - name: Capacity sweep and ablation
+        run: python -m pm.ablation
+
+      - name: Fail if the reported metrics moved
+        # The numbers in the README are regenerated here, so a dependency or code change
+        # that silently shifts them is a failure rather than a surprise later.
+        run: python scripts/check_metrics.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifacts
+          path: artifacts/
