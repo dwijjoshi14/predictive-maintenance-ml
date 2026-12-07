@@ -1,0 +1,17 @@
+# The function imports src/pm only. Everything here is either a local virtualenv, a
+# development tool, or a report image, and none of it belongs in a serverless upload.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.github/
+data/
+docs/
+tests/
+scripts/
+artifacts/*.png
+requirements-dev.txt
+pytest.ini
+README.md
+CHANGELOG.md
