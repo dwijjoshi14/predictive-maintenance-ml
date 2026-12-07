@@ -76,12 +76,24 @@ def test_widespread_label_disagreement_is_rejected(frame: pd.DataFrame) -> None:
 
 
 def test_time_split_is_ordered_and_disjoint(frame: pd.DataFrame) -> None:
-    train, test = time_split(frame, CONFIG)
-    assert len(train) + len(test) == len(frame)
-    assert train[CONFIG.order_column].max() < test[CONFIG.order_column].min()
-    assert set(train[CONFIG.order_column]).isdisjoint(set(test[CONFIG.order_column]))
+    split = time_split(frame, CONFIG)
+    assert len(split) == len(frame)
+    assert split.train[CONFIG.order_column].max() < split.validation[CONFIG.order_column].min()
+    assert split.validation[CONFIG.order_column].max() < split.test[CONFIG.order_column].min()
+
+    blocks = [split.train, split.validation, split.test]
+    for index, block in enumerate(blocks):
+        for other in blocks[index + 1 :]:
+            assert set(block[CONFIG.order_column]).isdisjoint(set(other[CONFIG.order_column]))
 
 
 def test_time_split_keeps_both_classes_in_test(frame: pd.DataFrame) -> None:
-    _, test = time_split(frame, CONFIG)
-    assert test[CONFIG.target].nunique() == 2
+    split = time_split(frame, CONFIG)
+    assert split.test[CONFIG.target].nunique() == 2
+
+
+def test_time_split_sizes_match_the_configured_fractions(frame: pd.DataFrame) -> None:
+    split = time_split(frame, CONFIG)
+    assert len(split.test) == round(len(frame) * CONFIG.test_fraction)
+    assert len(split.validation) == round(len(frame) * CONFIG.validation_fraction)
+    assert len(split.train) == len(frame) - len(split.test) - len(split.validation)

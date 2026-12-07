@@ -12,6 +12,7 @@
     "Tool wear [min]",
     "Type"
   ],
+  "validation_fraction": 0.1,
   "test_fraction": 0.2,
   "seed": 7,
   "max_label_mismatch_rate": 0.005,

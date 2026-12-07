@@ -6,6 +6,7 @@ respectable looking number that means nothing.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -82,26 +83,49 @@ def label_flag_mismatches(frame: pd.DataFrame, config: Config) -> int:
     return int((derived != frame[config.target]).sum())
 
 
-def time_split(frame: pd.DataFrame, config: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Split by run order, train on the past and test on the future.
+@dataclass(frozen=True)
+class Split:
+    """Three consecutive blocks of the run, earliest first."""
 
-    A random split lets the model see a machine state from the end of the run while
-    being scored on one from the middle, which no plant can do. Ordering by the record
-    index copies what deployment actually looks like: the model only ever sees older
-    data than the point it scores.
+    train: pd.DataFrame
+    validation: pd.DataFrame
+    test: pd.DataFrame
+
+    def __len__(self) -> int:
+        return len(self.train) + len(self.validation) + len(self.test)
+
+
+def time_split(frame: pd.DataFrame, config: Config) -> Split:
+    """Split by run order into train, validation and test blocks.
+
+    A random split lets a model see a machine state from the end of the run while being
+    scored on one from the middle, which no plant can do. Ordering by the record index
+    copies deployment: the model only ever sees older data than the point it scores.
+
+    Three blocks rather than two, so the alarm threshold can be chosen on data that is
+    neither the training set nor the set the final numbers are reported on.
     """
     ordered = frame.sort_values(config.order_column).reset_index(drop=True)
     n_test = max(1, int(round(len(ordered) * config.test_fraction)))
-    if n_test >= len(ordered):
-        raise ValueError("test fraction leaves no training rows")
+    n_validation = max(1, int(round(len(ordered) * config.validation_fraction)))
+    if n_test + n_validation >= len(ordered):
+        raise ValueError("validation and test fractions leave no training rows")
 
-    train = ordered.iloc[:-n_test].copy()
+    split_at = len(ordered) - n_test - n_validation
+    train = ordered.iloc[:split_at].copy()
+    validation = ordered.iloc[split_at:-n_test].copy()
     test = ordered.iloc[-n_test:].copy()
 
-    if train[config.order_column].max() >= test[config.order_column].min():
+    boundaries = [
+        train[config.order_column].max(),
+        validation[config.order_column].min(),
+        validation[config.order_column].max(),
+        test[config.order_column].min(),
+    ]
+    if not (boundaries[0] < boundaries[1] <= boundaries[2] < boundaries[3]):
         raise ValueError("time split produced overlapping ranges")
 
-    return train, test
+    return Split(train=train, validation=validation, test=test)
 
 
 def summarise(frame: pd.DataFrame, config: Config) -> dict[str, object]:

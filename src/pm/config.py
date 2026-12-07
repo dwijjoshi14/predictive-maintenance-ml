@@ -21,6 +21,7 @@ class Config:
     id_columns: tuple[str, ...]
     order_column: str
     raw_features: tuple[str, ...]
+    validation_fraction: float
     test_fraction: float
     seed: int
     max_label_mismatch_rate: float
@@ -42,6 +43,7 @@ class Config:
             id_columns=tuple(raw["id_columns"]),
             order_column=raw["order_column"],
             raw_features=tuple(raw["raw_features"]),
+            validation_fraction=float(raw["validation_fraction"]),
             test_fraction=float(raw["test_fraction"]),
             seed=int(raw["seed"]),
             max_label_mismatch_rate=float(raw["max_label_mismatch_rate"]),
