@@ -9,7 +9,8 @@ features that make the model cheap, and the alarm threshold that comes from a
 maintenance cost model rather than a default of 0.5.
 
 Python 3.12, scikit-learn. No GPU, no deep learning, nothing that needs more than a
-laptop. `python -m pytest` runs 30 tests, and CI retrains the model on every push.
+laptop. `python -m pytest` runs 45 tests, CI retrains the model on every push, and the
+same model is served by a FastAPI endpoint with a page you can use in a browser.
 
 ## Results, as measured
 
@@ -64,6 +65,49 @@ Precision falls from 0.93 to 0.58 and that looks worse in a table, but it is bet
 the plant: 900 of inspection buys back a 2,500 failure. Both rows are printed by the
 training script so the trade is visible rather than hidden behind one number.
 
+## The live demo
+
+```bash
+PYTHONPATH=src python -m uvicorn pm.serve:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000` and move tool wear, torque and speed. The page returns the
+failure probability, the alarm, and what the decision costs per thousand observations
+against inspecting every one.
+
+The cost arithmetic is worth stating because it is where a demo like this usually goes
+wrong. A decision is charged for itself, not for the probability:
+
+| Decision | Cost |
+| --- | --- |
+| Alarm | one inspection, 50 |
+| No alarm | the failures that slip through, probability x 2,500 |
+
+Charging an inspection in the no-alarm branch is the tempting mistake, and it produces
+the absurd result that a healthy machine costs more to run than one that is inspected
+every time. `tests/test_serve.py` pins the invariant: following the alarm must never cost
+more than inspecting everything.
+
+Setting those two expressions equal gives the break-even probability, 50 / 2,500 = 0.02.
+Below it, running on is cheaper; above it, an inspection pays for itself. The released
+threshold is 0.03, which is where the validation sweep landed, one step above the pure
+break-even. Both numbers are returned by the endpoint so the gap is visible rather than
+implied.
+
+`/health` reports the model name, threshold and test metrics, so a deployment can be
+checked without scoring a row. The service refuses to answer rather than guessing if
+`artifacts/` is missing.
+
+### Deploying it
+
+The repository is ready for Vercel: `api/index.py` exposes the ASGI app and `vercel.json`
+routes every path to it. Import the repo at vercel.com, leave the defaults, and it builds.
+The fitted model is committed in `artifacts/model.joblib` (about 550 KB) precisely so the
+serverless function does not have to train on a cold start.
+
+The honest caveat: this is a demonstration on a synthetic dataset with published failure
+rules. It shows the pipeline and the decision logic, not a validated plant predictor.
+
 ## Reproduce it
 
 ```bash
@@ -74,6 +118,7 @@ pip install -r requirements.txt
 python -m pytest                # 30 tests
 PYTHONPATH=src python -m pm.train     # trains, writes artifacts/ and metrics.json
 PYTHONPATH=src python -m pm.ablation  # capacity sweep and feature ablation
+PYTHONPATH=src python -m uvicorn pm.serve:app --port 8000   # the demo
 ```
 
 Everything is seeded, so the numbers above reproduce exactly. Pinned versions matter:
@@ -115,10 +160,12 @@ Choices worth defending:
 ```text
 configs/default.json   data path, feature list, split fractions, cost model, seed
 data/                  the published dataset, unmodified, with licence and citation
-src/pm/                config, data, features, models, evaluate, train, ablation
-tests/                 30 tests: data contract, feature arithmetic, leakage, metrics,
-                       threshold behaviour, reproducibility
-artifacts/             metrics.json, ablation.json, the three plots above
+src/pm/                config, data, features, models, evaluate, train, ablation,
+                       persist (saved model), serve (FastAPI app and page)
+api/index.py           Vercel entrypoint, the same app with src/ on the path
+tests/                 45 tests: data contract, feature arithmetic, leakage, metrics,
+                       threshold behaviour, reproducibility, the served endpoint
+artifacts/             metrics.json, ablation.json, model.joblib, the three plots
 docs/model_card.md     intended use, limitations and what would have to change
 ```
 
@@ -143,7 +190,7 @@ docs/model_card.md     intended use, limitations and what would have to change
    the cost model is fed honest numbers.
 2. Add rolling window features on a real time series, where the ordering is timestamps
    rather than a record index.
-3. Wrap the model in a FastAPI endpoint with the threshold in configuration, so the
-   plant tunes the alarm without touching code.
+3. Log every scored observation with its decision, so the cost model can be audited
+   against what actually happened rather than against a held out block.
 4. Shadow mode: score live data for a month against the maintenance log and compare the
    cost model's predictions with what actually happened.
