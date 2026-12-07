@@ -331,7 +331,10 @@ function money(value) {
 }
 
 function render(result) {
-  const percent = (result.probability * 100).toFixed(1);
+  // One decimal turns a real probability into 0.0%, which then contradicts the cost
+  // beside it. Anything under one percent keeps three places.
+  const raw = result.probability * 100;
+  const percent = raw < 1 ? raw.toFixed(3) : raw.toFixed(1);
   const width = Math.max(1.5, Math.min(100, result.probability * 100));
   out.innerHTML = `
     <div class="verdict ${result.alarm ? "alarm" : ""}">
