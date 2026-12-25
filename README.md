@@ -12,6 +12,20 @@ Python 3.12, scikit-learn. No GPU, no deep learning, nothing that needs more tha
 laptop. `python -m pytest` runs 46 tests, CI retrains the model on every push, and the
 same model is served by a FastAPI endpoint with a page you can use in a browser.
 
+## Live demo
+
+[![Live prediction page with process inputs and a decision panel](docs/demo.png)](https://predictive-maintenance-ml-black.vercel.app)
+
+**Open the live app:** https://predictive-maintenance-ml-black.vercel.app
+
+The real FastAPI app and model are deployed on Vercel. Enter operating values and press **Score this observation** to get a failure probability, the alarm threshold and the run or alarm decision.
+
+- **What is real:** the deployed FastAPI app and fitted model. The page returns the failure probability, the cost based alarm threshold and the decision from the same code the repo serves.
+- **What is simulated:** the dataset is synthetic, as the page itself says. This is a demonstration of the pipeline, not a validated plant predictor.
+- **How to run:** open the live link and press Score this observation. The local server command is under Run the demo locally below.
+
+Story page: https://dwijjoshi14.github.io/#/work/predictive-maintenance-ml · Portfolio: https://dwijjoshi14.github.io/
+
 ## Results, as measured
 
 Test block is the last 2,000 records of the run, opened once after all choices were
@@ -65,7 +79,7 @@ Precision falls from 0.93 to 0.58 and that looks worse in a table, but it is bet
 the plant: 900 of inspection buys back a 2,500 failure. Both rows are printed by the
 training script so the trade is visible rather than hidden behind one number.
 
-## The live demo
+## Run the demo locally
 
 ```bash
 PYTHONPATH=src python -m uvicorn pm.serve:app --host 127.0.0.1 --port 8000
@@ -178,6 +192,7 @@ index.py               Vercel entrypoint, re-exports the same app
 tests/                 46 tests: data contract, feature arithmetic, leakage, metrics,
                        threshold behaviour, reproducibility, the served endpoint
 artifacts/             metrics.json, ablation.json, model.joblib, the three plots
+docs/demo.png          screenshot of the live app
 docs/model_card.md     intended use, limitations and what would have to change
 ```
 
